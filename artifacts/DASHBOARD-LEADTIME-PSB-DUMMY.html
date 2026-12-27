@@ -224,13 +224,14 @@
     <div class="card-head">
       <div>
         <h2>Tabel 1. Rata-Rata Leadtime PSB Per Teknisi (Proses 1 hingga Proses 12)</h2>
-        <div class="sub">Sumber: <span class="badge-db">psb_work_orders</span> + <span class="badge-db">psb_wo_logs</span> + <span class="badge-db">psb_wo_pause_logs</span> + <span class="badge-db">tr_assesments</span>. Klik baris teknisi untuk melihat rincian WO-nya di Tabel 3.</div>
+        <div class="sub">Sumber: <span class="badge-db">psb_work_orders</span> + <span class="badge-db">psb_wo_logs</span> + <span class="badge-db">psb_wo_pause_logs*</span> + <span class="badge-db">tr_assesments</span>. Klik baris teknisi untuk melihat rincian WO-nya di Tabel 3.</div>
       </div>
     </div>
     <div class="card-body">
       <div class="table-wrap">
         <table id="tblTechSummary"></table>
       </div>
+      <div style="margin-top:8px;font-size:11px;color:#6b7280;">* Kolom bertanda bintang (<code>Rata2 Jeda Antar-Step (mnt)*</code> dan <code>Rata2 Pause (mnt)*</code>) bersifat opsional: data di DB belum tentu tersedia (skema DB lama, tabel kosong, atau fitur sudah dihilangkan).</div>
     </div>
   </div>
 
@@ -239,7 +240,7 @@
     <div class="card-head">
       <div>
         <h2>Tabel 2. Monitoring WO Selesai — Durasi 12 Proses PSB Per WO (Menit)</h2>
-        <div class="sub">Khusus WO berstatus <b>Selesai</b> (<code>status_wo = 'Done'</code>). Sumber: <span class="badge-db">psb_work_orders</span> + <span class="badge-db">psb_wo_steps (order 1..12)</span> + <span class="badge-db">psb_wo_logs</span> + <span class="badge-db">psb_wo_pause_logs</span> + <span class="badge-db">ref_assessment_results</span>. Klik baris WO untuk bedah timestamp di Tabel 4.</div>
+        <div class="sub">Khusus WO berstatus <b>Selesai</b> (<code>status_wo = 'Done'</code>). Sumber: <span class="badge-db">psb_work_orders</span> + <span class="badge-db">psb_wo_steps (order 1..12)</span> + <span class="badge-db">psb_wo_logs</span> + <span class="badge-db">psb_wo_pause_logs*</span> + <span class="badge-db">ref_assessment_results</span>. Klik baris WO untuk bedah timestamp di Tabel 4.</div>
       </div>
     </div>
     <div class="card-body">
@@ -271,7 +272,7 @@
         <h2 id="woDetailTitle">Tabel 4. Rincian Timestamp 12 Proses PSB per WO</h2>
         <div class="sub" id="woDetailSub">Pilih salah satu WO pada Tabel 2 atau Tabel 3 untuk melihat rincian 12 proses terkunci (Order 1..12), durasi pause, dan jeda antar-step.</div>
       </div>
-      <span class="badge-db">psb_wo_logs + psb_wo_pause_logs</span>
+      <span class="badge-db">psb_wo_logs + psb_wo_pause_logs*</span>
     </div>
     <div class="card-body">
       <div class="table-wrap">
@@ -321,7 +322,7 @@
             </tr>
             <tr>
               <td><span class="badge-db">griya_oprasional</span></td>
-              <td><strong>psb_wo_pause_logs</strong></td>
+              <td><strong>psb_wo_pause_logs*</strong></td>
               <td><code>psb_wo_id</code>, <code>psb_wo_step_id</code>, <code>paused_at</code>, <code>continued_at</code>, <code>duration_seconds</code></td>
               <td>Log durasi jeda/pause per step. Diagregasi <code>SUM(duration_seconds)</code> per <code>(psb_wo_id, psb_wo_step_id)</code> sebelum di-<code>LEFT JOIN</code>.</td>
             </tr>
@@ -411,13 +412,13 @@
               <td><strong>Tabel 1</strong></td>
               <td>Rata-rata Per Teknisi (1–12)</td>
               <td><code>psb_work_orders</code> + <code>psb_wo_logs</code> + <code>psb_wo_pause_logs</code> + <code>tr_assesments</code></td>
-              <td><code>GROUP BY katim_nip</code> khusus WO Selesai:<br>- <code>Jam Start WO Pertama</code> = <code>MIN(TIME(start))</code><br>- <code>Rata2 Kerja Aktif</code> = <code>AVG(sum_active_sec / 60)</code><br>- <code>Rata2 Jeda Antar-Step</code> = <code>AVG(sum_gap_sec / 60)</code><br>- <code>Rata2 Pause</code> = <code>AVG(sum_pause_sec / 60)</code><br>- <code>Rata2 Leadtime Total</code> = <code>AVG((end - start) / 60)</code><br>- <code>% Normal</code> = <code>COUNT(result='Normal') / COUNT(*) * 100</code></td>
+              <td><code>GROUP BY katim_nip</code> khusus WO Selesai:<br>- <code>Jam Start WO Pertama</code> = <code>MIN(TIME(start))</code><br>- <code>Rata2 Kerja Aktif</code> = <code>AVG(sum_active_sec / 60)</code><br>- <code>Rata2 Jeda Antar-Step*</code> = <code>AVG(sum_gap_sec / 60)</code><br>- <code>Rata2 Pause*</code> = <code>AVG(sum_pause_sec / 60)</code><br>- <code>Rata2 Leadtime Total</code> = <code>AVG((end - start) / 60)</code><br>- <code>% Normal</code> = <code>COUNT(result='Normal') / COUNT(*) * 100</code></td>
             </tr>
             <tr>
               <td><strong>Tabel 2</strong></td>
               <td>WO Selesai: Step 1–12</td>
               <td><code>psb_work_orders</code> + <code>psb_wo_steps</code> + <code>psb_wo_logs</code> + <code>psb_wo_pause_logs</code> + <code>ref_assessment_results</code></td>
-              <td>1 baris = 1 WO Selesai (<code>status_wo = 'Done'</code>). Pivot <code>order 1..12</code>: <code>SUM(CASE WHEN s.order = k THEN (l.duration_seconds - COALESCE(p.pause_sec, 0)) / 60 END)</code>. Tambah <code>Pause (mnt)</code>, <code>Total Aktif (1-12)</code>, dan <code>Status NICE</code>.</td>
+              <td>1 baris = 1 WO Selesai (<code>status_wo = 'Done'</code>). Pivot <code>order 1..12</code>: <code>SUM(CASE WHEN s.order = k THEN (l.duration_seconds - COALESCE(p.pause_sec, 0)) / 60 END)</code>. Tambah <code>Pause (mnt)*</code>, <code>Total Aktif (1-12)</code>, dan <code>Status NICE</code>.</td>
             </tr>
             <tr>
               <td><strong>Tabel 3</strong></td>
@@ -429,7 +430,7 @@
               <td><strong>Tabel 4</strong></td>
               <td>Detail 12 Step Terkunci Per WO</td>
               <td><code>psb_wo_steps</code> (<code>LEFT JOIN</code>) <code>psb_wo_logs</code> + <code>psb_wo_pause_logs</code></td>
-              <td>Basis <code>FROM griya_oprasional.psb_wo_steps s LEFT JOIN psb_wo_logs l ON l.psb_wo_step_id = s.id AND l.psb_wo_id = :id_wo</code> (wajib selalu 12 baris):<br>- <code>Kerja Aktif (mnt)</code> = <code>(l.duration_seconds - COALESCE(p.pause_sec, 0)) / 60</code><br>- <code>Pause (mnt)</code> = <code>COALESCE(p.pause_sec, 0) / 60</code><br>- <code>Jeda ke Step Berikutnya (mnt)</code> = <code>TIMESTAMPDIFF(SECOND, l.ended_at, LEAD(l.started_at) OVER (ORDER BY s.order)) / 60</code></td>
+              <td>Basis <code>FROM griya_oprasional.psb_wo_steps s LEFT JOIN psb_wo_logs l ON l.psb_wo_step_id = s.id AND l.psb_wo_id = :id_wo</code> (wajib selalu 12 baris):<br>- <code>Kerja Aktif (mnt)</code> = <code>(l.duration_seconds - COALESCE(p.pause_sec, 0)) / 60</code><br>- <code>Pause (mnt)*</code> = <code>COALESCE(p.pause_sec, 0) / 60</code><br>- <code>Jeda ke Step Berikutnya (mnt)*</code> = <code>TIMESTAMPDIFF(SECOND, l.ended_at, LEAD(l.started_at) OVER (ORDER BY s.order)) / 60</code></td>
             </tr>
           </tbody>
         </table>
@@ -439,7 +440,8 @@
         <strong>Catatan Implementasi Query:</strong><br>
         1. Ejaan schema operasional ERP di MySQL adalah <b>griya_oprasional</b> (tanpa huruf &quot;e&quot;), bukan &quot;griya_operasional&quot;.<br>
         2. Sebelum di-JOIN ke <code>psb_wo_logs</code>, tabel <code>psb_wo_pause_logs</code> wajib di-agregasi terlebih dahulu per <code>(psb_wo_id, psb_wo_step_id)</code> agar tidak terjadi duplikasi baris saat satu step memiliki lebih dari 1 kali pause.<br>
-        3. Untuk skala besar (50+ teknisi x 4 WO/hari x 12 step = ~72.000 baris/bulan), gunakan query teragregasi untuk Tabel 1–2 di server (SQL/Superset), dan tarik Tabel 4 secara <i>on-demand</i> per <code>psb_wo_id</code> (hanya 12 baris per klik).
+        3. Untuk skala besar (50+ teknisi x 4 WO/hari x 12 step = ~72.000 baris/bulan), gunakan query teragregasi untuk Tabel 1–2 di server (SQL/Superset), dan tarik Tabel 4 secara <i>on-demand</i> per <code>psb_wo_id</code> (hanya 12 baris per klik).<br>
+        4. <strong>Tanda bintang (*)</strong>: menandakan kolom atau tabel (<code>Rata2 Jeda Antar-Step (mnt)*</code>, <code>Rata2 Pause (mnt)*</code>, <code>Pause (mnt)*</code>, <code>Jeda ke Step Berikutnya (mnt)*</code>, dan <code>psb_wo_pause_logs*</code>) yang datanya di DB belum tentu tersedia (skema DB lama, tabel kosong, atau fitur sudah dihilangkan).
       </div>
     </div>
   </div>
@@ -758,8 +760,8 @@ function renderTechSummary(wos) {
         <th class="num">Total WO</th>
         <th class="ctr">Jam Start WO Pertama</th>
         <th class="num">Rata2 Kerja Aktif (mnt)</th>
-        <th class="num">Rata2 Jeda Antar-Step (mnt)</th>
-        <th class="num">Rata2 Pause (mnt)</th>
+        <th class="num">Rata2 Jeda Antar-Step (mnt)*</th>
+        <th class="num">Rata2 Pause (mnt)*</th>
         <th class="num">Rata2 Leadtime Total (1-12)</th>
         <th class="ctr">% Normal (NICE)</th>
       </tr>
@@ -816,7 +818,7 @@ function renderStepMatrix(wos) {
         <th class="ctr">Start WO</th>
         <th class="ctr">End WO</th>
         ${PSB_STEPS.map(s => `<th class="num" title="${s.name}">Step ${s.order}</th>`).join("")}
-        <th class="num">Pause (mnt)</th>
+        <th class="num">Pause (mnt)*</th>
         <th class="num">Total Aktif (1-12)</th>
         <th class="ctr">Status NICE</th>
       </tr>
@@ -915,8 +917,8 @@ function renderWoSteps(wos) {
         <th class="ctr">started_at</th>
         <th class="ctr">ended_at</th>
         <th class="num">Kerja Aktif (mnt)</th>
-        <th class="num">Pause (mnt)</th>
-        <th class="num">Jeda ke Step Berikutnya (mnt)</th>
+        <th class="num">Pause (mnt)*</th>
+        <th class="num">Jeda ke Step Berikutnya (mnt)*</th>
       </tr>
     </thead>
     <tbody>

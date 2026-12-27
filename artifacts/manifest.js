@@ -5,7 +5,7 @@ window.ARTIFACT_MANIFEST = {
       "title": "Dummy Dashboard Leadtime PSB Teknisi (12 Proses)",
       "file": "DASHBOARD-LEADTIME-PSB-DUMMY.html",
       "path": "./artifacts/DASHBOARD-LEADTIME-PSB-DUMMY.html",
-      "sizeBytes": 45862,
+      "sizeBytes": 46529,
       "updatedAt": "2026-12-27T15:37:38+07:00"
     }
   ]
