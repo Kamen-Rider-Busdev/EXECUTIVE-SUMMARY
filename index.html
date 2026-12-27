@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXECUTIVE SUMMARY - Portal Artifact</title>
+  <meta name="description" content="Portal statis minimalis untuk menayangkan dan menelusuri kumpulan artifact HTML melalui GitHub Pages.">
+  <meta property="og:title" content="EXECUTIVE SUMMARY - Portal Artifact">
+  <meta property="og:description" content="Portal statis minimalis untuk menayangkan kumpulan artifact HTML melalui GitHub Pages.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <main class="portal-shell">
+    <header class="portal-header">
+      <div class="header-meta">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>ARTIFACT PORTAL</span>
+        <span id="artifact-count" class="count-pill">0 artifact</span>
+      </div>
+      <h1>EXECUTIVE SUMMARY</h1>
+      <p class="subtitle">Daftar laporan dan dashboard HTML statis dari folder <code>artifacts/</code>.</p>
+    </header>
+
+    <section class="controls" aria-label="Pencarian artifact">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Cari judul atau nama berkas..."
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Cari artifact berdasarkan judul atau nama berkas"
+        >
+        <kbd class="search-hint" aria-hidden="true">/</kbd>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Daftar artifact">
+      <ul id="artifact-list" class="artifact-list"></ul>
+      <div id="empty-state" class="empty-state" hidden>
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <path d="M14 2v6h6"></path>
+        </svg>
+        <p id="empty-title" class="empty-title">Belum ada artifact tersedia</p>
+        <p id="empty-desc" class="empty-desc">Letakkan berkas .html di folder <code>artifacts/</code> lalu jalankan push ke branch main.</p>
+      </div>
+    </section>
+
+    <footer class="portal-footer">
+      <span>Dihasilkan dari <code>artifacts/manifest.js</code></span>
+    </footer>
+  </main>
+
+  <div id="viewer-overlay" class="viewer-overlay" role="dialog" aria-modal="true" aria-labelledby="viewer-title" hidden>
+    <div class="viewer-bar">
+      <button id="viewer-close" type="button" class="btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <span>Kembali</span>
+      </button>
+
+      <div class="viewer-info">
+        <div id="viewer-title" class="viewer-title">-</div>
+        <div id="viewer-file" class="viewer-file">-</div>
+      </div>
+
+      <a id="viewer-newtab" class="btn-secondary" href="./" target="_blank" rel="noopener noreferrer">
+        <span>Tab Baru</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 3h7v7"></path>
+          <path d="M10 14L21 3"></path>
+          <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"></path>
+        </svg>
+      </a>
+    </div>
+
+    <div class="viewer-stage">
+      <iframe
+        id="viewer-frame"
+        title="Pratinjau Artifact"
+        src="about:blank"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"
+      ></iframe>
+    </div>
+  </div>
+
+  <script src="./artifacts/manifest.js"></script>
+  <script src="./assets/black-hole.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

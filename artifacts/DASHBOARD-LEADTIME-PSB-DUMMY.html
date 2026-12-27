@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dummy Dashboard Leadtime PSB Teknisi (12 Proses)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #dee2e6;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #047857;
+    --success-soft: #ecfdf5;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --head-bg: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 20px; }
+  .header {
+    background: var(--head-bg);
+    color: #fff;
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .header p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+  .badge-db {
+    display: inline-block;
+    background: #334155;
+    color: #e2e8f0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+  .card-head .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .card-body { padding: 14px 16px; }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .field select, .field input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12.5px;
+    background: #fff;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .kpi .val { font-size: 20px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .kpi .src { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); border-right: 1px solid #edf2f7; white-space: nowrap; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; text-align: left; font-size: 11px; }
+  th.num, td.num { text-align: right; }
+  th.ctr, td.ctr { text-align: center; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.selected { background: var(--primary-soft) !important; }
+  tr.total-row td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #94a3b8; }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pill-ok { background: var(--success-soft); color: var(--success); }
+  .pill-bad { background: var(--danger-soft); color: var(--danger); }
+  .pill-warn { background: var(--warn-soft); color: var(--warn); }
+  .pill-blue { background: var(--primary-soft); color: var(--primary); }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn-primary { border-color: var(--primary); color: var(--primary); }
+  .btn-primary:hover { background: var(--primary); color: #fff; }
+  .db-map {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: #475569;
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 5px;
+    border: 1px dashed #cbd5e1;
+  }
+  .highlight-high { color: var(--danger); font-weight: 700; }
+  .highlight-mid { color: var(--warn); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1>Dummy Dashboard Leadtime PSB Teknisi (12 Proses)</h1>
+      <p>Gambaran tabel pengolahan timestamp per step dan rata-rata leadtime per teknisi menggunakan skema tabel aktual ERP Griya dan NICE.</p>
+    </div>
+    <div>
+      <span class="badge-db">DATA DUMMY PROTOTIPE | TANPA DATA VIZ</span>
+    </div>
+  </div>
+
+  <!-- FILTER PANEL -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Filter Data</h2>
+        <div class="sub">Menyaring seluruh tabel berdasarkan atribut tabel <span class="badge-db">psb_work_orders</span>, <span class="badge-db">branches</span>, dan <span class="badge-db">tr_assesments</span></div>
+      </div>
+      <button class="btn" onclick="resetFilters()">Reset Filter</button>
+    </div>
+    <div class="card-body">
+      <div class="filters">
+        <div class="field">
+          <label>Tanggal (psb_work_orders.tgl_jadwal)</label>
+          <input type="date" id="fDate" value="2026-12-22" onchange="renderAll()">
+        </div>
+        <div class="field">
+          <label>Cabang (branches.name)</label>
+          <select id="fBranch" onchange="renderAll()">
+            <option value="ALL">Semua Cabang</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Teknisi / Katim (katim_nip)</label>
+          <select id="fTech" onchange="renderAll()">
+            <option value="ALL">Semua Teknisi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Phase WO (psb_work_orders.phase)</label>
+          <select id="fPhase" onchange="renderAll()">
+            <option value="ALL">Semua Phase</option>
+            <option value="1">Phase 1</option>
+            <option value="2">Phase 2</option>
+            <option value="3">Phase 3</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Status NICE (ref_assessment_results)</label>
+          <select id="fNice" onchange="renderAll()">
+            <option value="ALL">Semua Status</option>
+            <option value="Normal">Normal</option>
+            <option value="Abnormal">Abnormal</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI SUMMARY -->
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <!-- TABEL 1: RATA-RATA LEADTIME PER TEKNISI (PROSES 1-12) -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Tabel 1. Rata-Rata Leadtime PSB Per Teknisi (Proses 1 hingga Proses 12)</h2>
+        <div class="sub">Sumber: <span class="badge-db">psb_work_orders</span> + <span class="badge-db">psb_wo_logs</span> + <span class="badge-db">psb_wo_pause_logs</span> + <span class="badge-db">tr_assesments</span>. Klik baris teknisi untuk melihat rincian WO-nya di Tabel 3.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table id="tblTechSummary"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL 2: MATRIKS DURASI PER STEP (1-12) PER WO (DALAM MENIT) -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Tabel 2. Monitoring WO Selesai — Durasi 12 Proses PSB Per WO (Menit)</h2>
+        <div class="sub">Khusus WO berstatus <b>Selesai</b> (<code>status_wo = 'Done'</code>). Sumber: <span class="badge-db">psb_work_orders</span> + <span class="badge-db">psb_wo_steps (order 1..12)</span> + <span class="badge-db">psb_wo_logs</span> + <span class="badge-db">psb_wo_pause_logs</span> + <span class="badge-db">ref_assessment_results</span>. Klik baris WO untuk bedah timestamp di Tabel 4.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table id="tblStepMatrix"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL 3: MONITORING WO PROGRESS & BELUM MULAI -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Tabel 3. Monitoring WO Progress &amp; Belum Mulai (12 Proses PSB)</h2>
+        <div class="sub">Khusus WO yang belum selesai (<code>start IS NULL</code> atau <code>end IS NULL</code>). Sumber: <span class="badge-db">psb_work_orders</span> + <span class="badge-db">psb_wo_steps (order 1..12)</span> + <span class="badge-db">psb_wo_logs</span>. Kolom <b>-</b> menandakan step belum dijalankan. Klik baris WO untuk detail di Tabel 4.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table id="tblWoList"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL 4: DRILL-DOWN 12 STEP PER WO -->
+  <div class="card" id="woDetailCard">
+    <div class="card-head">
+      <div>
+        <h2 id="woDetailTitle">Tabel 4. Rincian Timestamp 12 Proses PSB per WO</h2>
+        <div class="sub" id="woDetailSub">Pilih salah satu WO pada Tabel 2 atau Tabel 3 untuk melihat rincian 12 proses terkunci (Order 1..12), durasi pause, dan jeda antar-step.</div>
+      </div>
+      <span class="badge-db">psb_wo_logs + psb_wo_pause_logs</span>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table id="tblWoSteps"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- REFERENSI RELASI DB & PERHITUNGAN -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Pemetaan Tabel Aktual Dokumentasi DB (Referensi Query SQL &amp; Perhitungan)</h2>
+        <div class="sub">Rincian nama database/schema, tabel sumber, kunci relasi (JOIN), serta rumus perhitungan setiap KPI dan Tabel 1–4 berdasarkan dokumentasi ERP Griya &amp; NICE.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3 style="margin:0 0 8px;font-size:13px;">A. Daftar Database &amp; Tabel Sumber</h3>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Database / Schema</th>
+              <th>Nama Tabel</th>
+              <th>Kolom Kunci yang Dipakai</th>
+              <th>Fungsi &amp; Relasi JOIN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge-db">griya_oprasional</span></td>
+              <td><strong>psb_work_orders</strong></td>
+              <td><code>id</code>, <code>branch_id</code>, <code>team_id</code>, <code>katim_nip</code>, <code>tgl_jadwal</code>, <code>phase</code>, <code>status_wo</code>, <code>status_proggres</code>, <code>current_step_id</code>, <code>is_paused</code>, <code>start</code>, <code>end</code></td>
+              <td>Tabel utama (Header WO PSB). Menentukan status Selesai / Progress / Belum Mulai dan waktu total WO.</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">griya_oprasional</span></td>
+              <td><strong>psb_wo_steps</strong></td>
+              <td><code>id</code>, <code>order</code> (1..12), <code>code</code>, <code>code_progress</code>, <code>name</code>, <code>is_pausable</code>, <code>is_active</code></td>
+              <td>Master 12 urutan proses PSB. Dijadikan basis <code>LEFT JOIN</code> agar Tabel 4 selalu terkunci 12 baris.</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">griya_oprasional</span></td>
+              <td><strong>psb_wo_logs</strong></td>
+              <td><code>psb_wo_id</code>, <code>psb_wo_step_id</code>, <code>started_at</code>, <code>ended_at</code>, <code>duration_seconds</code></td>
+              <td>Log waktu aktual per step. <code>JOIN</code> ke <code>psb_work_orders.id</code> dan <code>psb_wo_steps.id</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">griya_oprasional</span></td>
+              <td><strong>psb_wo_pause_logs</strong></td>
+              <td><code>psb_wo_id</code>, <code>psb_wo_step_id</code>, <code>paused_at</code>, <code>continued_at</code>, <code>duration_seconds</code></td>
+              <td>Log durasi jeda/pause per step. Diagregasi <code>SUM(duration_seconds)</code> per <code>(psb_wo_id, psb_wo_step_id)</code> sebelum di-<code>LEFT JOIN</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">griya_oprasional</span></td>
+              <td><strong>technician_teams</strong></td>
+              <td><code>id</code>, nama tim (FK dari <code>psb_work_orders.team_id</code>)</td>
+              <td>Referensi tim teknisi lapangan (opsional untuk pengelompokan tim).</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">griya_company</span></td>
+              <td><strong>branches</strong></td>
+              <td><code>id</code>, <code>name</code> (<code>branch_id = branches.id</code>)</td>
+              <td>Master nama cabang untuk filter global dan kolom Cabang di Tabel 1–3.</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">griya_company</span></td>
+              <td><strong>users</strong></td>
+              <td><code>nip</code>, nama user (<code>katim_nip = users.nip</code>)</td>
+              <td>Master identitas/nama lengkap Katim (alternatif: <code>dasaria_nice.dt_assessment_pic_informations</code>).</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">dasaria_nice</span></td>
+              <td><strong>tr_assesments</strong></td>
+              <td><code>id</code>, <code>work_order_id</code>, <code>result_id</code>, <code>status_id</code></td>
+              <td>Header hasil penilaian kualitas NICE. Relasi ke ERP via <code>work_order_id = psb_work_orders.id</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">dasaria_nice</span></td>
+              <td><strong>ref_assessment_results</strong></td>
+              <td><code>id</code>, <code>code</code>, <code>name</code> (<code>Normal</code> / <code>Abnormal</code>)</td>
+              <td>Label status kualitas NICE. <code>JOIN</code> via <code>tr_assesments.result_id = ref_assessment_results.id</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="badge-db">dasaria_nice</span></td>
+              <td><strong>dt_assesment_informations</strong></td>
+              <td><code>wo_id</code>, <code>branch_name</code>, <code>start_work_order</code>, <code>end_work_order</code>, <code>duration_minute</code></td>
+              <td>Snapshot metadata WO di sisi NICE (catatan: di query Superset aktual ejaan tabel juga perlu dicek <code>assesment</code> vs <code>assessment</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:0 0 8px;font-size:13px;">B. Rincian Perhitungan Setiap Komponen Dashboard</h3>
+      <div class="table-wrap" style="margin-bottom:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Komponen</th>
+              <th>Metrik / Kolom</th>
+              <th>Database &amp; Tabel Asal</th>
+              <th>Rumus / Logika Perhitungan SQL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Filter Global</strong></td>
+              <td>Tanggal, Cabang, Katim, Phase, Status NICE</td>
+              <td><code>griya_oprasional.psb_work_orders</code>, <code>griya_company.branches</code>, <code>dasaria_nice.ref_assessment_results</code></td>
+              <td>Default harian: <code>WHERE psb_work_orders.tgl_jadwal = :tanggal</code> (+ filter opsional <code>branch_id</code>, <code>katim_nip</code>, <code>phase</code>, <code>result.name</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>KPI 1</strong></td>
+              <td>WO PSB Selesai</td>
+              <td><code>griya_oprasional.psb_work_orders</code></td>
+              <td><code>COUNT(DISTINCT id) WHERE status_wo = 'Done'</code> (atau <code>start IS NOT NULL AND end IS NOT NULL</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>KPI 2</strong></td>
+              <td>WO PSB Progress</td>
+              <td><code>griya_oprasional.psb_work_orders</code></td>
+              <td><code>COUNT(DISTINCT id) WHERE status_wo &lt;&gt; 'Done' AND status_wo &lt;&gt; 'Cancel' AND start IS NOT NULL AND end IS NULL</code> (sub-info pause: <code>AND is_paused = 1</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>KPI 3</strong></td>
+              <td>WO PSB Belum Mulai</td>
+              <td><code>griya_oprasional.psb_work_orders</code></td>
+              <td><code>COUNT(DISTINCT id) WHERE status_wo IN ('Open', 'Scheduled') AND start IS NULL</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>KPI 4</strong></td>
+              <td>Rata-Rata Leadtime PSB</td>
+              <td><code>griya_oprasional.psb_work_orders</code></td>
+              <td>Khusus WO Selesai: <code>AVG(TIMESTAMPDIFF(SECOND, start, end)) / 60</code> (satuan menit).</td>
+            </tr>
+            <tr>
+              <td><strong>Tabel 1</strong></td>
+              <td>Rata-rata Per Teknisi (1–12)</td>
+              <td><code>psb_work_orders</code> + <code>psb_wo_logs</code> + <code>psb_wo_pause_logs</code> + <code>tr_assesments</code></td>
+              <td><code>GROUP BY katim_nip</code> khusus WO Selesai:<br>- <code>Jam Start WO Pertama</code> = <code>MIN(TIME(start))</code><br>- <code>Rata2 Kerja Aktif</code> = <code>AVG(sum_active_sec / 60)</code><br>- <code>Rata2 Jeda Antar-Step</code> = <code>AVG(sum_gap_sec / 60)</code><br>- <code>Rata2 Pause</code> = <code>AVG(sum_pause_sec / 60)</code><br>- <code>Rata2 Leadtime Total</code> = <code>AVG((end - start) / 60)</code><br>- <code>% Normal</code> = <code>COUNT(result='Normal') / COUNT(*) * 100</code></td>
+            </tr>
+            <tr>
+              <td><strong>Tabel 2</strong></td>
+              <td>WO Selesai: Step 1–12</td>
+              <td><code>psb_work_orders</code> + <code>psb_wo_steps</code> + <code>psb_wo_logs</code> + <code>psb_wo_pause_logs</code> + <code>ref_assessment_results</code></td>
+              <td>1 baris = 1 WO Selesai (<code>status_wo = 'Done'</code>). Pivot <code>order 1..12</code>: <code>SUM(CASE WHEN s.order = k THEN (l.duration_seconds - COALESCE(p.pause_sec, 0)) / 60 END)</code>. Tambah <code>Pause (mnt)</code>, <code>Total Aktif (1-12)</code>, dan <code>Status NICE</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Tabel 3</strong></td>
+              <td>WO Progress &amp; Belum Mulai</td>
+              <td><code>psb_work_orders</code> + <code>psb_wo_steps</code> + <code>psb_wo_logs</code></td>
+              <td>1 baris = 1 WO (<code>status_wo &lt;&gt; 'Done' AND status_wo &lt;&gt; 'Cancel'</code>). Pivot <code>order 1..12</code> sama seperti Tabel 2; step yang belum ada di <code>psb_wo_logs</code> bernilai <code>NULL</code> (tampil <code>-</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Tabel 4</strong></td>
+              <td>Detail 12 Step Terkunci Per WO</td>
+              <td><code>psb_wo_steps</code> (<code>LEFT JOIN</code>) <code>psb_wo_logs</code> + <code>psb_wo_pause_logs</code></td>
+              <td>Basis <code>FROM griya_oprasional.psb_wo_steps s LEFT JOIN psb_wo_logs l ON l.psb_wo_step_id = s.id AND l.psb_wo_id = :id_wo</code> (wajib selalu 12 baris):<br>- <code>Kerja Aktif (mnt)</code> = <code>(l.duration_seconds - COALESCE(p.pause_sec, 0)) / 60</code><br>- <code>Pause (mnt)</code> = <code>COALESCE(p.pause_sec, 0) / 60</code><br>- <code>Jeda ke Step Berikutnya (mnt)</code> = <code>TIMESTAMPDIFF(SECOND, l.ended_at, LEAD(l.started_at) OVER (ORDER BY s.order)) / 60</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="db-map">
+        <strong>Catatan Implementasi Query:</strong><br>
+        1. Ejaan schema operasional ERP di MySQL adalah <b>griya_oprasional</b> (tanpa huruf &quot;e&quot;), bukan &quot;griya_operasional&quot;.<br>
+        2. Sebelum di-JOIN ke <code>psb_wo_logs</code>, tabel <code>psb_wo_pause_logs</code> wajib di-agregasi terlebih dahulu per <code>(psb_wo_id, psb_wo_step_id)</code> agar tidak terjadi duplikasi baris saat satu step memiliki lebih dari 1 kali pause.<br>
+        3. Untuk skala besar (50+ teknisi x 4 WO/hari x 12 step = ~72.000 baris/bulan), gunakan query teragregasi untuk Tabel 1–2 di server (SQL/Superset), dan tarik Tabel 4 secara <i>on-demand</i> per <code>psb_wo_id</code> (hanya 12 baris per klik).
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Master 12 Step PSB (mengacu psb_wo_steps)
+const PSB_STEPS = [
+  { order: 1,  code: "STEP_01", name: "Berangkat & Tiba Lokasi" },
+  { order: 2,  code: "STEP_02", name: "Cek ODP & Port" },
+  { order: 3,  code: "STEP_03", name: "Ukur Redaman ODP" },
+  { order: 4,  code: "STEP_04", name: "Splice ODP" },
+  { order: 5,  code: "STEP_05", name: "Penataan Patchcord ODP" },
+  { order: 6,  code: "STEP_06", name: "Tutup & Kunci ODP" },
+  { order: 7,  code: "STEP_07", name: "Penarikan Kabel Dropcore" },
+  { order: 8,  code: "STEP_08", name: "Pasang Roset / Jalur Rumah" },
+  { order: 9,  code: "STEP_09", name: "Splice Modem" },
+  { order: 10, code: "STEP_10", name: "Ukur Redaman Customer" },
+  { order: 11, code: "STEP_11", name: "Aktivasi & Cek PPPoE" },
+  { order: 12, code: "STEP_12", name: "Dokumentasi & Closing WO" }
+];
+
+// Data Dummy WO PSB berbasis struktur psb_work_orders + psb_wo_logs + psb_wo_pause_logs + NICE
+function buildStepLogs(dateStr, startHm, durationsMin, gapsMin, pauseStepIdx, pauseMin, pauseReason, completedStepsCount = 12) {
+  if (!startHm || completedStepsCount <= 0) return [];
+  const [hh, mm] = startHm.split(":").map(Number);
+  let curMin = hh * 60 + mm;
+  const toTimeStr = (m) => {
+    const h = Math.floor(m / 60) % 24;
+    const mn = Math.round(m % 60);
+    return `${dateStr} ${String(h).padStart(2, "0")}:${String(mn).padStart(2, "0")}:00`;
+  };
+  return PSB_STEPS.slice(0, completedStepsCount).map((st, idx) => {
+    const sAt = curMin;
+    const dur = durationsMin[idx];
+    const pMin = idx === pauseStepIdx ? pauseMin : 0;
+    const eAt = sAt + dur + pMin;
+    const isLastShown = idx === completedStepsCount - 1;
+    const gapNext = idx < 11 && !isLastShown ? gapsMin[idx] : 0;
+    curMin = eAt + gapNext;
+    return {
+      order: st.order,
+      name: st.name,
+      started_at: toTimeStr(sAt),
+      ended_at: toTimeStr(eAt),
+      active_min: dur,
+      pause_min: pMin,
+      pause_reason: pMin > 0 ? pauseReason : "-",
+      gap_next_min: !isLastShown && idx < 11 ? gapNext : null
+    };
+  });
+}
+
+// status_wo mengacu dokumen DB ERP Griya: Open | Scheduled | Done | Cancel
+// Klasifikasi KPI:
+// - SELESAI: status_wo === 'Done' (start & end terisi)
+// - PROGRESS: start terisi & end NULL (sedang berjalan di current_step_id, termasuk is_paused = 1)
+// - BELUM MULAI: start NULL & status_wo in ('Open', 'Scheduled')
+const DUMMY_WOS = [
+  // === 2026-12-22 (Default per hari) ===
+  {
+    id: 44101, pppoe: "G08122644101", branch: "Temas", team: "Tim Temas 1", katim_nip: "20230101", katim: "Damar",
+    tgl_jadwal: "2026-12-22", phase: 1, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "06:40", dropcore: 85, nice_result: "Normal",
+    durations: [8, 4, 3, 7, 5, 3, 18, 8, 6, 3, 5, 4],
+    gaps:      [1, 1, 1, 1, 0, 2, 2,  1, 1, 1, 1],
+    pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44105, pppoe: "G08122644105", branch: "Temas", team: "Tim Temas 1", katim_nip: "20230101", katim: "Damar",
+    tgl_jadwal: "2026-12-22", phase: 2, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "08:30", dropcore: 110, nice_result: "Normal",
+    durations: [9, 5, 3, 8, 4, 3, 21, 9, 7, 3, 6, 4],
+    gaps:      [2, 1, 1, 1, 1, 2, 2,  1, 1, 2, 1],
+    pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44112, pppoe: "G08122644112", branch: "Temas", team: "Tim Temas 2", katim_nip: "20230109", katim: "Aan",
+    tgl_jadwal: "2026-12-22", phase: 1, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "09:40", dropcore: 95, nice_result: "Abnormal",
+    durations: [14, 6, 5, 11, 7, 4, 24, 10, 12, 4, 7, 6],
+    gaps:      [4, 2, 3, 2,  1, 5, 3,  4,  2, 3, 2],
+    pauseIdx: 6, pauseMin: 12, pauseReason: "Menunggu izin akses tiang tetangga"
+  },
+  {
+    id: 44118, pppoe: "G08122644118", branch: "Temas", team: "Tim Temas 2", katim_nip: "20230109", katim: "Aan",
+    tgl_jadwal: "2026-12-22", phase: 2, status_wo: "Open", status_proggres: "Penarikan Kabel Dropcore", current_step_id: 7, is_paused: false,
+    start_hm: "12:15", dropcore: 120, nice_result: null, completedSteps: 7,
+    durations: [12, 5, 4, 9, 6, 4, 22, 0, 0, 0, 0, 0],
+    gaps:      [3, 2, 2, 1, 1, 4, 0, 0, 0, 0, 0],
+    pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44120, pppoe: "G08122644120", branch: "Bumiaji", team: "Tim Bumiaji 1", katim_nip: "20230204", katim: "Moh. Rizal F",
+    tgl_jadwal: "2026-12-22", phase: 1, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "08:25", dropcore: 75, nice_result: "Normal",
+    durations: [10, 4, 3, 8, 5, 3, 16, 7, 8, 3, 5, 4],
+    gaps:      [2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1],
+    pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44125, pppoe: "G08122644125", branch: "Bumiaji", team: "Tim Bumiaji 1", katim_nip: "20230204", katim: "Moh. Rizal F",
+    tgl_jadwal: "2026-12-22", phase: 2, status_wo: "Open", status_proggres: "Pasang Roset (Pause)", current_step_id: 8, is_paused: true,
+    start_hm: "10:15", dropcore: 130, nice_result: null, completedSteps: 8,
+    durations: [11, 5, 4, 10, 5, 3, 23, 8, 0, 0, 0, 0],
+    gaps:      [2, 1, 2, 1,  1, 3, 2, 0, 0, 0, 0],
+    pauseIdx: 7, pauseMin: 15, pauseReason: "Rumah pelanggan terkunci, menunggu kedatangan"
+  },
+  {
+    id: 44131, pppoe: "G08122644131", branch: "Pasuruan Selatan", team: "Tim Pas-S 1", katim_nip: "20230311", katim: "Muh. Amrullah",
+    tgl_jadwal: "2026-12-22", phase: 1, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "10:17", dropcore: 105, nice_result: "Abnormal",
+    durations: [15, 6, 5, 16, 6, 4, 25, 11, 17, 5, 8, 6],
+    gaps:      [5, 3, 2, 2,  2, 4, 4,  5,  3, 3, 2],
+    pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44136, pppoe: "G08122644136", branch: "Pasuruan Selatan", team: "Tim Pas-S 1", katim_nip: "20230311", katim: "Muh. Amrullah",
+    tgl_jadwal: "2026-12-22", phase: 3, status_wo: "Scheduled", status_proggres: "Menunggu Start", current_step_id: null, is_paused: false,
+    start_hm: null, dropcore: 0, nice_result: null, completedSteps: 0,
+    durations: [], gaps: [], pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44140, pppoe: "G08122644140", branch: "Kota Lama", team: "Tim KLama 1", katim_nip: "20230407", katim: "Muhammad Abian",
+    tgl_jadwal: "2026-12-22", phase: 1, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "10:51", dropcore: 80, nice_result: "Normal",
+    durations: [11, 5, 4, 9, 5, 3, 19, 8, 9, 4, 6, 4],
+    gaps:      [3, 1, 2, 1, 1, 3, 2, 2, 2, 2, 1],
+    pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44144, pppoe: "G08122644144", branch: "Kota Lama", team: "Tim KLama 1", katim_nip: "20230407", katim: "Muhammad Abian",
+    tgl_jadwal: "2026-12-22", phase: 2, status_wo: "Scheduled", status_proggres: "Menunggu Start", current_step_id: null, is_paused: false,
+    start_hm: null, dropcore: 0, nice_result: null, completedSteps: 0,
+    durations: [], gaps: [], pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44148, pppoe: "G08122644148", branch: "Temas", team: "Tim Temas 1", katim_nip: "20230101", katim: "Damar",
+    tgl_jadwal: "2026-12-22", phase: 3, status_wo: "Open", status_proggres: "Menunggu Start", current_step_id: null, is_paused: false,
+    start_hm: null, dropcore: 0, nice_result: null, completedSteps: 0,
+    durations: [], gaps: [], pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  // === 2026-12-21 (Untuk uji ganti filter tanggal) ===
+  {
+    id: 44012, pppoe: "G08122644012", branch: "Temas", team: "Tim Temas 1", katim_nip: "20230101", katim: "Damar",
+    tgl_jadwal: "2026-12-21", phase: 1, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "06:42", dropcore: 90, nice_result: "Normal",
+    durations: [9, 4, 3, 7, 4, 3, 19, 8, 7, 3, 5, 4],
+    gaps:      [1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1],
+    pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44028, pppoe: "G08122644028", branch: "Bumiaji", team: "Tim Bumiaji 1", katim_nip: "20230204", katim: "Moh. Rizal F",
+    tgl_jadwal: "2026-12-21", phase: 1, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "08:52", dropcore: 100, nice_result: "Normal",
+    durations: [10, 5, 3, 9, 5, 3, 20, 8, 8, 3, 5, 4],
+    gaps:      [2, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1],
+    pauseIdx: -1, pauseMin: 0, pauseReason: ""
+  },
+  {
+    id: 44035, pppoe: "G08122644035", branch: "Pasuruan Selatan", team: "Tim Pas-S 1", katim_nip: "20230311", katim: "Muh. Amrullah",
+    tgl_jadwal: "2026-12-21", phase: 2, status_wo: "Done", status_proggres: "Closing WO", current_step_id: 12, is_paused: false,
+    start_hm: "09:54", dropcore: 112, nice_result: "Abnormal",
+    durations: [14, 6, 5, 15, 6, 4, 24, 10, 16, 4, 7, 6],
+    gaps:      [4, 2, 2, 2, 1, 3, 3, 4, 2, 2, 2],
+    pauseIdx: 9, pauseMin: 10, pauseReason: "Hujan deras di lokasi ODP"
+  }
+].map(w => {
+  const cSteps = w.completedSteps !== undefined ? w.completedSteps : (w.status_wo === "Done" ? 12 : 0);
+  const stepLogs = buildStepLogs(w.tgl_jadwal, w.start_hm, w.durations, w.gaps, w.pauseIdx, w.pauseMin, w.pauseReason, cSteps);
+  const activeMin = stepLogs.reduce((s, x) => s + x.active_min, 0);
+  const pauseMin = stepLogs.reduce((s, x) => s + x.pause_min, 0);
+  const gapMin = stepLogs.reduce((s, x) => s + (x.gap_next_min || 0), 0);
+  const totalMin = stepLogs.length > 0 ? activeMin + pauseMin + gapMin : null;
+  const isDone = w.status_wo === "Done";
+  const isProgress = !isDone && w.status_wo !== "Cancel" && w.start_hm !== null;
+  const isBelumMulai = !isDone && w.status_wo !== "Cancel" && w.start_hm === null;
+  const woState = isDone ? "SELESAI" : isProgress ? "PROGRESS" : "BELUM_MULAI";
+  return {
+    ...w,
+    woState,
+    stepLogs,
+    activeMin,
+    pauseMin,
+    gapMin,
+    totalMin,
+    start_ts: stepLogs.length > 0 ? stepLogs[0].started_at : null,
+    end_ts: isDone && stepLogs.length === 12 ? stepLogs[11].ended_at : null
+  };
+});
+
+let selectedWoId = DUMMY_WOS[0].id;
+
+function initFilterOptions() {
+  const branches = [...new Set(DUMMY_WOS.map(w => w.branch))].sort();
+  const fBranch = document.getElementById("fBranch");
+  branches.forEach(b => fBranch.innerHTML += `<option value="${b}">${b}</option>`);
+
+  const techs = [...new Set(DUMMY_WOS.map(w => w.katim))].sort();
+  const fTech = document.getElementById("fTech");
+  techs.forEach(t => fTech.innerHTML += `<option value="${t}">${t}</option>`);
+}
+
+function getFilteredWos() {
+  const d = document.getElementById("fDate").value;
+  const b = document.getElementById("fBranch").value;
+  const t = document.getElementById("fTech").value;
+  const p = document.getElementById("fPhase").value;
+  const n = document.getElementById("fNice").value;
+  return DUMMY_WOS.filter(w =>
+    (!d || w.tgl_jadwal === d) &&
+    (b === "ALL" || w.branch === b) &&
+    (t === "ALL" || w.katim === t) &&
+    (p === "ALL" || String(w.phase) === p) &&
+    (n === "ALL" || w.nice_result === n)
+  );
+}
+
+function timeToMin(ts) {
+  const hm = ts.slice(11, 16).split(":").map(Number);
+  return hm[0] * 60 + hm[1];
+}
+
+function minToHm(m) {
+  const h = Math.floor(m / 60);
+  const mn = Math.round(m % 60);
+  return `${String(h).padStart(2, "0")}:${String(mn).padStart(2, "0")}`;
+}
+
+function renderKpis(wos) {
+  const kpiEl = document.getElementById("kpiRow");
+  const doneWos = wos.filter(w => w.woState === "SELESAI");
+  const progWos = wos.filter(w => w.woState === "PROGRESS");
+  const pausedCnt = progWos.filter(w => w.is_paused).length;
+  const pendingWos = wos.filter(w => w.woState === "BELUM_MULAI");
+  const normCnt = doneWos.filter(w => w.nice_result === "Normal").length;
+  const avgLeadtime = doneWos.length > 0
+    ? doneWos.reduce((s, w) => s + w.totalMin, 0) / doneWos.length
+    : null;
+
+  kpiEl.innerHTML = `
+    <div class="kpi">
+      <div class="lbl">WO PSB Selesai</div>
+      <div class="val">${doneWos.length} WO</div>
+      <div class="src">status_wo = 'Done' | Normal NICE: ${normCnt}/${doneWos.length}</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">WO PSB Progress</div>
+      <div class="val">${progWos.length} WO</div>
+      <div class="src">start IS NOT NULL &amp; end IS NULL (Pause: ${pausedCnt})</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">WO PSB Belum Mulai</div>
+      <div class="val">${pendingWos.length} WO</div>
+      <div class="src">start IS NULL | status_wo IN ('Open','Scheduled')</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Rata-Rata Leadtime PSB</div>
+      <div class="val">${avgLeadtime === null ? "-" : `${avgLeadtime.toFixed(1)} menit`}</div>
+      <div class="src">AVG(end - start) khusus WO Selesai</div>
+    </div>
+  `;
+}
+
+function groupByTech(wos) {
+  const doneWos = wos.filter(w => w.woState === "SELESAI");
+  const map = {};
+  doneWos.forEach(w => {
+    if (!map[w.katim_nip]) {
+      map[w.katim_nip] = { nip: w.katim_nip, katim: w.katim, branch: w.branch, team: w.team, wos: [] };
+    }
+    map[w.katim_nip].wos.push(w);
+  });
+  return Object.values(map).map(g => {
+    const n = g.wos.length;
+    const sortedByStart = [...g.wos].sort((a, b) => timeToMin(a.start_ts) - timeToMin(b.start_ts));
+    const firstStartHm = sortedByStart[0].start_hm;
+    let interWoGaps = [];
+    for (let i = 1; i < sortedByStart.length; i++) {
+      const gap = timeToMin(sortedByStart[i].start_ts) - timeToMin(sortedByStart[i - 1].end_ts);
+      if (gap >= 0) interWoGaps.push(gap);
+    }
+    const avgInterWo = interWoGaps.length > 0 ? interWoGaps.reduce((s, v) => s + v, 0) / interWoGaps.length : null;
+    const avgTotal = g.wos.reduce((s, w) => s + w.totalMin, 0) / n;
+    const avgActive = g.wos.reduce((s, w) => s + w.activeMin, 0) / n;
+    const avgGap = g.wos.reduce((s, w) => s + w.gapMin, 0) / n;
+    const avgPause = g.wos.reduce((s, w) => s + w.pauseMin, 0) / n;
+    const normPct = (g.wos.filter(w => w.nice_result === "Normal").length / n) * 100;
+    const stepAvgs = PSB_STEPS.map((_, sIdx) => g.wos.reduce((s, w) => s + w.stepLogs[sIdx].active_min, 0) / n);
+    return { ...g, n, firstStartHm, avgInterWo, avgTotal, avgActive, avgGap, avgPause, normPct, stepAvgs };
+  });
+}
+
+function renderTechSummary(wos) {
+  const tbl = document.getElementById("tblTechSummary");
+  const groups = groupByTech(wos);
+  if (groups.length === 0) {
+    tbl.innerHTML = `<tbody><tr><td class="ctr">Tidak ada data sesuai filter.</td></tr></tbody>`;
+    return;
+  }
+
+  const doneWos = wos.filter(w => w.woState === "SELESAI");
+  const totWos = doneWos.length;
+  const ovTotal = doneWos.reduce((s, w) => s + w.totalMin, 0) / totWos;
+  const ovActive = doneWos.reduce((s, w) => s + w.activeMin, 0) / totWos;
+  const ovGap = doneWos.reduce((s, w) => s + w.gapMin, 0) / totWos;
+  const ovPause = doneWos.reduce((s, w) => s + w.pauseMin, 0) / totWos;
+  const ovNorm = (doneWos.filter(w => w.nice_result === "Normal").length / totWos) * 100;
+
+  tbl.innerHTML = `
+    <thead>
+      <tr>
+        <th>NIP (katim_nip)</th>
+        <th>Nama Teknisi / Katim</th>
+        <th>Cabang</th>
+        <th class="num">Total WO</th>
+        <th class="ctr">Jam Start WO Pertama</th>
+        <th class="num">Rata2 Kerja Aktif (mnt)</th>
+        <th class="num">Rata2 Jeda Antar-Step (mnt)</th>
+        <th class="num">Rata2 Pause (mnt)</th>
+        <th class="num">Rata2 Leadtime Total (1-12)</th>
+        <th class="ctr">% Normal (NICE)</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${groups.map(g => `
+        <tr class="clickable" onclick="filterByTech('${g.katim}')">
+          <td><span class="badge-db">${g.nip}</span></td>
+          <td><strong>${g.katim}</strong></td>
+          <td>${g.branch}</td>
+          <td class="num">${g.n}</td>
+          <td class="ctr">${g.firstStartHm}</td>
+          <td class="num">${g.avgActive.toFixed(1)}</td>
+          <td class="num">${g.avgGap.toFixed(1)}</td>
+          <td class="num">${g.avgPause.toFixed(1)}</td>
+          <td class="num"><strong>${g.avgTotal.toFixed(1)} mnt</strong></td>
+          <td class="ctr"><span class="pill ${g.normPct >= 80 ? "pill-ok" : g.normPct >= 50 ? "pill-warn" : "pill-bad"}">${g.normPct.toFixed(0)}%</span></td>
+        </tr>
+      `).join("")}
+      <tr class="total-row">
+        <td colspan="3">RATA-RATA KESELURUHAN</td>
+        <td class="num">${totWos}</td>
+        <td class="ctr">-</td>
+        <td class="num">${ovActive.toFixed(1)}</td>
+        <td class="num">${ovGap.toFixed(1)}</td>
+        <td class="num">${ovPause.toFixed(1)}</td>
+        <td class="num">${ovTotal.toFixed(1)} mnt</td>
+        <td class="ctr">${ovNorm.toFixed(0)}%</td>
+      </tr>
+    </tbody>
+  `;
+}
+
+function renderStepMatrix(wos) {
+  const tbl = document.getElementById("tblStepMatrix");
+  const doneWos = wos.filter(w => w.woState === "SELESAI");
+  if (doneWos.length === 0) {
+    tbl.innerHTML = `<tbody><tr><td class="ctr">Tidak ada WO selesai sesuai filter.</td></tr></tbody>`;
+    return;
+  }
+
+  const ovSteps = PSB_STEPS.map((_, sIdx) => doneWos.reduce((s, w) => s + w.stepLogs[sIdx].active_min, 0) / doneWos.length);
+  const ovPause = doneWos.reduce((s, w) => s + w.pauseMin, 0) / doneWos.length;
+  const ovSum = ovSteps.reduce((s, v) => s + v, 0);
+  const ovNorm = (doneWos.filter(w => w.nice_result === "Normal").length / doneWos.length) * 100;
+
+  tbl.innerHTML = `
+    <thead>
+      <tr>
+        <th>ID WO</th>
+        <th>PPPoE Secret</th>
+        <th>Cabang</th>
+        <th>Teknisi / Katim</th>
+        <th class="ctr">Start WO</th>
+        <th class="ctr">End WO</th>
+        ${PSB_STEPS.map(s => `<th class="num" title="${s.name}">Step ${s.order}</th>`).join("")}
+        <th class="num">Pause (mnt)</th>
+        <th class="num">Total Aktif (1-12)</th>
+        <th class="ctr">Status NICE</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${doneWos.map(w => `
+        <tr class="clickable ${w.id === selectedWoId ? "selected" : ""}" onclick="selectWo(${w.id})">
+          <td><strong>${w.id}</strong></td>
+          <td>${w.pppoe}</td>
+          <td>${w.branch}</td>
+          <td>${w.katim}</td>
+          <td class="ctr">${w.start_ts ? w.start_ts.slice(11, 16) : "-"}</td>
+          <td class="ctr">${w.end_ts ? w.end_ts.slice(11, 16) : "-"}</td>
+          ${w.stepLogs.map(s => `<td class="num ${s.active_min >= 15 ? "highlight-high" : s.active_min >= 10 ? "highlight-mid" : ""}">${s.active_min}</td>`).join("")}
+          <td class="num ${w.pauseMin > 0 ? "highlight-mid" : ""}">${w.pauseMin}</td>
+          <td class="num"><strong>${w.activeMin} mnt</strong></td>
+          <td class="ctr">${w.nice_result ? `<span class="pill ${w.nice_result === "Normal" ? "pill-ok" : "pill-bad"}">${w.nice_result}</span>` : "-"}</td>
+        </tr>
+      `).join("")}
+      <tr class="total-row">
+        <td colspan="6">RATA-RATA SEMUA WO SELESAI (${doneWos.length} WO, MENIT)</td>
+        ${ovSteps.map(v => `<td class="num">${v.toFixed(1)}</td>`).join("")}
+        <td class="num">${ovPause.toFixed(1)}</td>
+        <td class="num">${ovSum.toFixed(1)} mnt</td>
+        <td class="ctr">${ovNorm.toFixed(0)}% Normal</td>
+      </tr>
+    </tbody>
+  `;
+}
+
+function renderWoList(wos) {
+  const tbl = document.getElementById("tblWoList");
+  const openWos = wos.filter(w => w.woState !== "SELESAI");
+  if (openWos.length === 0) {
+    tbl.innerHTML = `<tbody><tr><td class="ctr" style="padding:16px;color:#6b7280;">Tidak ada WO Progress atau Belum Mulai sesuai filter.</td></tr></tbody>`;
+    return;
+  }
+
+  tbl.innerHTML = `
+    <thead>
+      <tr>
+        <th>ID WO</th>
+        <th>PPPoE Secret</th>
+        <th>Cabang</th>
+        <th>Teknisi / Katim</th>
+        <th class="ctr">Status WO</th>
+        <th class="ctr">Start WO</th>
+        ${PSB_STEPS.map(s => `<th class="num" title="${s.name}">Step ${s.order}</th>`).join("")}
+      </tr>
+    </thead>
+    <tbody>
+      ${openWos.map(w => {
+        const stPill = w.woState === "PROGRESS" ? "pill-warn" : "pill-blue";
+        const stLabel = w.woState === "PROGRESS" ? (w.is_paused ? "Progress (Pause)" : "Progress") : "Belum Mulai";
+        const stepCells = PSB_STEPS.map((_, idx) => {
+          const log = w.stepLogs[idx];
+          if (!log) return `<td class="num" style="color:#9ca3af;">-</td>`;
+          return `<td class="num ${log.active_min >= 15 ? "highlight-high" : log.active_min >= 10 ? "highlight-mid" : ""}">${log.active_min}</td>`;
+        }).join("");
+        return `
+          <tr class="clickable ${w.id === selectedWoId ? "selected" : ""}" onclick="selectWo(${w.id})">
+            <td><strong>${w.id}</strong></td>
+            <td>${w.pppoe}</td>
+            <td>${w.branch}</td>
+            <td>${w.katim}</td>
+            <td class="ctr"><span class="pill ${stPill}">${stLabel}</span></td>
+            <td class="ctr">${w.start_ts ? w.start_ts.slice(11, 16) : "-"}</td>
+            ${stepCells}
+          </tr>
+        `;
+      }).join("")}
+    </tbody>
+  `;
+}
+
+function renderWoSteps(wos) {
+  const wo = wos.find(w => w.id === selectedWoId) || wos[0];
+  const tbl = document.getElementById("tblWoSteps");
+  if (!wo) {
+    tbl.innerHTML = "";
+    return;
+  }
+  document.getElementById("woDetailTitle").textContent = `Tabel 4. Rincian Timestamp 12 Proses PSB — WO ${wo.id} (${wo.katim} / ${wo.branch})`;
+  if (wo.stepLogs.length === 0) {
+    document.getElementById("woDetailSub").textContent = `Status: ${wo.status_wo} (${wo.status_proggres}) | start IS NULL (12 step dikunci, kolom waktu kosong hingga WO dimulai)`;
+  } else {
+    const endText = wo.end_ts ? wo.end_ts : "NULL (masih progress)";
+    document.getElementById("woDetailSub").textContent = `Status: ${wo.status_wo} (${wo.status_proggres}) | Start: ${wo.start_ts} | End: ${endText} | Total Tercatat: ${wo.totalMin} menit (Aktif: ${wo.activeMin} mnt, Pause: ${wo.pauseMin} mnt, Jeda Antar-Step: ${wo.gapMin} mnt)`;
+  }
+
+  tbl.innerHTML = `
+    <thead>
+      <tr>
+        <th class="ctr">Order</th>
+        <th>Nama Proses (psb_wo_steps.name)</th>
+        <th class="ctr">started_at</th>
+        <th class="ctr">ended_at</th>
+        <th class="num">Kerja Aktif (mnt)</th>
+        <th class="num">Pause (mnt)</th>
+        <th class="num">Jeda ke Step Berikutnya (mnt)</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${PSB_STEPS.map((st, idx) => {
+        const s = wo.stepLogs[idx];
+        if (!s) {
+          return `
+            <tr>
+              <td class="ctr"><strong>${st.order}</strong></td>
+              <td>${st.name}</td>
+              <td class="ctr" style="color:#9ca3af;">-</td>
+              <td class="ctr" style="color:#9ca3af;">-</td>
+              <td class="num" style="color:#9ca3af;">-</td>
+              <td class="num" style="color:#9ca3af;">-</td>
+              <td class="num" style="color:#9ca3af;">-</td>
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td class="ctr"><strong>${st.order}</strong></td>
+            <td>${st.name}</td>
+            <td class="ctr">${s.started_at.slice(11, 19)}</td>
+            <td class="ctr">${s.ended_at.slice(11, 19)}</td>
+            <td class="num ${s.active_min >= 15 ? "highlight-high" : ""}">${s.active_min}</td>
+            <td class="num ${s.pause_min > 0 ? "highlight-mid" : ""}">${s.pause_min}</td>
+            <td class="num">${s.gap_next_min === null ? "-" : s.gap_next_min}</td>
+          </tr>
+        `;
+      }).join("")}
+      <tr class="total-row">
+        <td colspan="4">TOTAL WO ${wo.id} (${wo.stepLogs.length}/12 step tercatat = ${wo.totalMin === null ? "-" : `${wo.totalMin} menit`})</td>
+        <td class="num">${wo.stepLogs.length > 0 ? `${wo.activeMin} mnt` : "-"}</td>
+        <td class="num">${wo.stepLogs.length > 0 ? `${wo.pauseMin} mnt` : "-"}</td>
+        <td class="num">${wo.stepLogs.length > 0 ? `${wo.gapMin} mnt` : "-"}</td>
+      </tr>
+    </tbody>
+  `;
+}
+
+window.selectWo = (id) => { selectedWoId = id; renderAll(); };
+window.filterByTech = (name) => {
+  const sel = document.getElementById("fTech");
+  sel.value = sel.value === name ? "ALL" : name;
+  renderAll();
+};
+window.resetFilters = () => {
+  document.getElementById("fDate").value = "2026-12-22";
+  document.getElementById("fBranch").value = "ALL";
+  document.getElementById("fTech").value = "ALL";
+  document.getElementById("fPhase").value = "ALL";
+  document.getElementById("fNice").value = "ALL";
+  renderAll();
+};
+
+function renderAll() {
+  const wos = getFilteredWos();
+  renderKpis(wos);
+  renderTechSummary(wos);
+  renderStepMatrix(wos);
+  renderWoList(wos);
+  renderWoSteps(wos);
+}
+
+initFilterOptions();
+renderAll();
+</script>
+</body>
+</html>
