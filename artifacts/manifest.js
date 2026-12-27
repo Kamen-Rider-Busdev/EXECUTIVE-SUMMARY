@@ -6,7 +6,7 @@ window.ARTIFACT_MANIFEST = {
       "file": "DASHBOARD-LEADTIME-PSB-DUMMY.html",
       "path": "./artifacts/DASHBOARD-LEADTIME-PSB-DUMMY.html",
       "sizeBytes": 46529,
-      "updatedAt": "2026-12-27T15:37:38+07:00"
+      "updatedAt": "2026-12-27T15:48:30+07:00"
     }
   ]
 };
